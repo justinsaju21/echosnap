@@ -1,0 +1,219 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap');
+@import "tailwindcss";
+
+:root {
+  /* Dark mode (default) — mirrors Photography Platform (ECHO Frames) */
+  --bg-primary: #000000;
+  --bg-secondary: #0a0a0a;
+  --bg-tertiary: #111111;
+  --bg-card: #141414;
+  --border: rgba(255,255,255,0.08);
+  --border-hover: rgba(255,255,255,0.15);
+  --text-primary: #f5f5f5;
+  --text-secondary: #999999;
+  --text-muted: #555555;
+  --accent: #ffffff;
+  --accent-dim: rgba(255,255,255,0.6);
+  --glass: rgba(255,255,255,0.04);
+  --glass-border: rgba(255,255,255,0.08);
+
+  /* ECHOSnap brand accent — a warm amber/gold for the shutter feel */
+  --brand: #e8a020;
+  --brand-dim: rgba(232,160,32,0.15);
+  --brand-glow: 0 0 24px rgba(232,160,32,0.35);
+  --bubble-rgb: 255, 255, 255;
+
+  /* Hero */
+  --hero-bg: #000;
+  --hero-bg-rgb: 0, 0, 0;
+  --hero-gradient-overlay: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.82) 100%), linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.2) 50%, var(--bg-primary) 100%);
+  --hero-text-shadow: 0 4px 24px rgba(0,0,0,0.8);
+  --hero-arch-shadow: 0 -20px 40px rgba(0,0,0,0.5);
+  --hero-arch-border: rgba(255,255,255,0.07);
+  --hero-btn-bg: rgba(51,51,51,0.8);
+  --hero-btn-hover: rgba(77,77,77,0.9);
+  --hero-btn-border: rgba(255,255,255,0.2);
+}
+
+.light {
+  --bg-primary: #fafafa;
+  --bg-secondary: #f4f4f4;
+  --bg-tertiary: #eeeeee;
+  --bg-card: #ffffff;
+  --border: rgba(0,0,0,0.08);
+  --border-hover: rgba(0,0,0,0.15);
+  --text-primary: #0a0a0a;
+  --text-secondary: #555555;
+  --text-muted: #999999;
+  --accent: #000000;
+  --accent-dim: rgba(0,0,0,0.6);
+  --glass: rgba(0,0,0,0.02);
+  --glass-border: rgba(0,0,0,0.08);
+  --brand-dim: rgba(232,160,32,0.1);
+  --bubble-rgb: 0, 0, 0;
+
+  --hero-bg: #fafafa;
+  --hero-bg-rgb: 250, 250, 250;
+  --hero-gradient-overlay: radial-gradient(ellipse at center, transparent 0%, rgba(255,255,255,0.85) 100%), linear-gradient(to bottom, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.2) 50%, var(--bg-primary) 100%);
+  --hero-text-shadow: 0 4px 24px rgba(255,255,255,0.9);
+  --hero-arch-shadow: 0 -20px 40px rgba(0,0,0,0.05);
+  --hero-arch-border: rgba(0,0,0,0.05);
+  --hero-btn-bg: rgba(255,255,255,0.85);
+  --hero-btn-hover: rgba(240,240,240,0.95);
+  --hero-btn-border: rgba(0,0,0,0.12);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  cursor: none;
+}
+
+@media (hover: none) {
+  body { cursor: auto; }
+}
+
+/* Typography */
+.font-display {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+/* Glass card — same as Photography Platform */
+.glass-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 16px;
+}
+
+/* Label text */
+.label-text {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+}
+
+/* Selection card */
+.selection-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  cursor: none;
+  transition: border-color 200ms, transform 200ms, box-shadow 200ms;
+}
+.selection-card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+}
+.selection-card.selected {
+  border-color: var(--brand);
+  box-shadow: var(--brand-glow);
+  background: var(--brand-dim);
+}
+
+/* Aurora blobs */
+@keyframes aurora-1 {
+  0%, 100% { transform: translate(0%, 0%) scale(1); }
+  50% { transform: translate(3%, -5%) scale(1.05); }
+}
+@keyframes aurora-2 {
+  0%, 100% { transform: translate(0%, 0%) scale(1); }
+  50% { transform: translate(-4%, 3%) scale(1.08); }
+}
+@keyframes aurora-3 {
+  0%, 100% { transform: translate(0%, 0%) scale(1); }
+  33% { transform: translate(2%, 4%) scale(0.97); }
+  66% { transform: translate(-2%, -3%) scale(1.03); }
+}
+.aurora-blob-1 { animation: aurora-1 18s ease-in-out infinite; }
+.aurora-blob-2 { animation: aurora-2 22s ease-in-out infinite; }
+.aurora-blob-3 { animation: aurora-3 26s ease-in-out infinite; }
+
+/* Skeleton pulse */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+.skeleton {
+  background: var(--bg-tertiary);
+  animation: skeleton-pulse 1.8s ease-in-out infinite;
+}
+
+/* Shutter flash */
+@keyframes shutter-flash {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.shutter-flash {
+  animation: shutter-flash 0.5s ease-out forwards;
+}
+
+/* Countdown pulse */
+@keyframes countdown-pulse {
+  0% { transform: scale(1.2); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: scale(0.8); opacity: 0; }
+}
+.countdown-number {
+  animation: countdown-pulse 0.9s ease-in-out forwards;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-secondary); }
+::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+/* No select */
+.no-select {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Progress step */
+.step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: all 300ms;
+}
+.step-dot.active {
+  width: 24px;
+  border-radius: 4px;
+  background: var(--brand);
+}
+.step-dot.done {
+  background: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom Cursor Fix */
+a, button, [role="button"], input[type="range"] {
+  cursor: none !important;
+}
