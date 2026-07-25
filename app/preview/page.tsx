@@ -5,7 +5,8 @@ import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import { usePhotoboothStore, buildCssFilter, layoutPhotoCount } from '@/lib/store'
 import { useCursor } from '@/components/layout/CustomCursor'
-import { Download, RotateCcw } from 'lucide-react'
+import { Download, RotateCcw, Mail } from 'lucide-react'
+import { toast } from 'sonner'
 
 const THEME_COLORS: Record<string, string> = {
   white: '#ffffff', black: '#000000', pink: '#f9a8d4', blue: '#93c5fd',
@@ -50,6 +51,8 @@ export default function PreviewPage() {
   const [ready, setReady] = useState(false)
   const [format, setFormat] = useState<'png' | 'jpeg' | 'webp'>('png')
   const [downloading, setDownloading] = useState(false)
+  const [emailAddress, setEmailAddress] = useState('')
+  const [sendingEmail, setSendingEmail] = useState(false)
 
   const isGradient = theme ? !!THEME_GRADIENTS[theme] : false
   const frameColor = isGradient ? 'transparent' : (theme ? (THEME_COLORS[theme] ?? '#ffffff') : '#ffffff')
@@ -179,6 +182,36 @@ export default function PreviewPage() {
     }, mime, quality)
   }
 
+  const handleSendEmail = async () => {
+    const canvas = canvasRef.current
+    if (!canvas || !emailAddress) return
+    setSendingEmail(true)
+    try {
+      const mime = format === 'jpeg' ? 'image/jpeg' : format === 'webp' ? 'image/webp' : 'image/png'
+      const quality = format === 'jpeg' ? 0.92 : 0.92
+      const dataUrl = canvas.toDataURL(mime, quality)
+      
+      const res = await fetch('/api/email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailAddress, image: dataUrl, format }),
+      })
+      
+      const data = await res.json()
+      if (data.success) {
+        toast.success('Strip sent to ' + emailAddress + '!')
+        setEmailAddress('')
+      } else {
+        toast.error(data.error || 'Failed to send email')
+      }
+    } catch (err) {
+      console.error(err)
+      toast.error('Failed to send email')
+    } finally {
+      setSendingEmail(false)
+    }
+  }
+
   if (photos.length === 0) {
     return (
       <div style={{ minHeight: '100svh', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 20 }}>
@@ -256,17 +289,50 @@ export default function PreviewPage() {
               whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
               onMouseEnter={() => setCursorState('feature')} onMouseLeave={() => setCursorState('default')}
               onClick={handleDownload}
-              disabled={!ready || downloading}
+              disabled={!ready || downloading || sendingEmail}
               style={{
                 width: '100%', padding: '16px', background: '#e8a020', color: '#000',
                 border: 'none', borderRadius: 10, fontSize: 16, fontWeight: 700,
-                cursor: ready && !downloading ? 'none' : 'not-allowed',
+                cursor: ready && !downloading && !sendingEmail ? 'none' : 'not-allowed',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
                 opacity: !ready ? 0.6 : 1, transition: 'all 200ms',
+                marginBottom: 16,
               }}>
               <Download size={20} />
               {downloading ? 'Saving…' : ready ? `Download ${format.toUpperCase()}` : 'Rendering…'}
             </motion.button>
+
+            {/* Email Form */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <p className="label-text" style={{ margin: 0 }}>Send to Email</p>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  type="email"
+                  placeholder="hello@example.com"
+                  value={emailAddress}
+                  onChange={(e) => setEmailAddress(e.target.value)}
+                  style={{
+                    flex: 1, padding: '12px 16px', borderRadius: 8, border: '1px solid var(--border)',
+                    background: 'var(--bg-card)', color: 'var(--text-primary)',
+                    fontSize: 14, outline: 'none', cursor: 'text'
+                  }}
+                />
+                <button
+                  onMouseEnter={() => setCursorState('link')} onMouseLeave={() => setCursorState('default')}
+                  onClick={handleSendEmail}
+                  disabled={!ready || sendingEmail || !emailAddress}
+                  style={{
+                    padding: '12px 24px', background: 'var(--bg-elevated)', color: 'var(--text-primary)',
+                    border: '1px solid var(--border)', borderRadius: 8, fontSize: 14, fontWeight: 600,
+                    cursor: ready && !sendingEmail && emailAddress ? 'none' : 'not-allowed',
+                    opacity: (!ready || sendingEmail || !emailAddress) ? 0.6 : 1, transition: 'all 200ms',
+                    display: 'flex', alignItems: 'center', gap: 8,
+                  }}>
+                  <Mail size={16} />
+                  {sendingEmail ? 'Sending...' : 'Send'}
+                </button>
+              </div>
+            </div>
           </motion.div>
 
           {/* Action buttons */}
