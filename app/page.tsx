@@ -226,9 +226,13 @@ export default function HomePage() {
 
       {/* Footer */}
       <footer style={{ padding: '32px', borderTop: '1px solid var(--border)', textAlign: 'center' }}>
-        <p style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em' }}>
+        <p style={{ fontSize: 12, color: 'var(--text-muted)', letterSpacing: '0.08em', marginBottom: 12 }}>
           ECHOSnap — All processing is client-side. No data ever leaves your device.
         </p>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 24, fontSize: 13 }}>
+          <Link href="/privacy-policy" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Privacy Policy</Link>
+          <Link href="/terms-of-service" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Terms of Service</Link>
+        </div>
       </footer>
     </>
   )
