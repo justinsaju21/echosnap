@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
+import { AdBanner } from '@/components/ui/AdBanner'
 import { CursorProvider } from '@/components/layout/CustomCursor'
 import Navbar from '@/components/layout/Navbar'
 import LenisProvider from '@/components/layout/LenisProvider'
@@ -40,6 +41,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <LenisProvider>
             <Navbar />
             <main>{children}</main>
+            <div className="mt-auto pt-8 pb-4">
+              <AdBanner slot="footer" />
+            </div>
             <Toaster
               position="bottom-right"
               toastOptions={{

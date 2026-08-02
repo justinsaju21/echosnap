@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import Webcam from 'react-webcam'
+// Removed react-webcam
 import { motion, AnimatePresence } from 'framer-motion'
 import { usePhotoboothStore, layoutPhotoCount, buildCssFilter, type CapturedPhoto, type StripLayout } from '@/lib/store'
 import { useCursor } from '@/components/layout/CustomCursor'
@@ -78,20 +78,42 @@ export default function CameraPage() {
   const target = layoutPhotoCount[activeLayout]
   const done = photos.length >= target
 
-  const webcamRef = useRef<Webcam>(null)
-  const [permitted, setPermitted] = useState<boolean | null>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const imgRef = useRef<HTMLImageElement>(null)
+  const [frameUrl, setFrameUrl] = useState<string | null>(null)
+  const [permitted, setPermitted] = useState<boolean | null>(true)
   const [counting, setCounting] = useState(false)
   const [flash, setFlash] = useState(false)
 
   useEffect(() => {
-    navigator.mediaDevices?.getUserMedia({ video: true })
-      .then(() => setPermitted(true))
-      .catch(() => setPermitted(false))
+    const ws = new WebSocket('ws://localhost:8080')
+    ws.binaryType = 'blob'
+    ws.onmessage = (event) => {
+      const url = URL.createObjectURL(event.data)
+      setFrameUrl(prev => {
+        if (prev) URL.revokeObjectURL(prev)
+        return url
+      })
+    }
+    return () => {
+      ws.close()
+    }
   }, [])
 
   const capture = useCallback(() => {
-    const src = webcamRef.current?.getScreenshot()
-    if (!src) return
+    const canvas = canvasRef.current
+    const img = imgRef.current
+    if (!canvas || !img || !img.src) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    canvas.width = img.naturalWidth || 640
+    canvas.height = img.naturalHeight || 480
+    if (mirrorMode) {
+      ctx.translate(canvas.width, 0)
+      ctx.scale(-1, 1)
+    }
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+    const src = canvas.toDataURL('image/jpeg', 0.9)
 
     try {
       const ctx = new (window.AudioContext || (window as any).webkitAudioContext)()
@@ -124,7 +146,7 @@ export default function CameraPage() {
     } else {
       addPhoto(photo)
     }
-  }, [filterSettings, addPhoto, retakePhotoId, replacePhoto, setRetakePhotoId, router])
+  }, [filterSettings, addPhoto, retakePhotoId, replacePhoto, setRetakePhotoId, router, mirrorMode])
 
   const startCountdown = () => {
     if ((done && !retakePhotoId) || counting) return
@@ -214,17 +236,24 @@ export default function CameraPage() {
           {/* Preview */}
           <div style={{
             flex: 1, position: 'relative', borderRadius: 14, overflow: 'hidden',
-            background: '#000', minHeight: 0,
+            background: '#000', minHeight: 0, aspectRatio: '4/3', margin: '0 auto',
+            maxHeight: '100%',
           }}>
-            {permitted !== null && (
-              <Webcam ref={webcamRef} audio={false} screenshotFormat="image/jpeg"
-                mirrored={mirrorMode}
-                videoConstraints={{ facingMode: 'user', width: 1280, height: 720 }}
-                style={{
-                  position: 'absolute', top: 0, left: 0,
-                  width: '100%', height: '100%', objectFit: 'cover',
-                  filter: cssFilter,
-                }} />
+            {permitted !== null && frameUrl ? (
+              <>
+                <img ref={imgRef} src={frameUrl} alt="ESP32 Stream"
+                  style={{
+                    position: 'absolute', top: 0, left: 0,
+                    width: '100%', height: '100%', objectFit: 'cover',
+                    filter: cssFilter,
+                    transform: mirrorMode ? 'scaleX(-1)' : 'none',
+                  }} />
+                <canvas ref={canvasRef} style={{ display: 'none' }} />
+              </>
+            ) : (
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}>
+                Waiting for ESP32 stream...
+              </div>
             )}
 
             {/* Grid overlay */}
